@@ -43,9 +43,9 @@ class TaskViewModel : ViewModel() {
     val completedCount: Int
         get() = tasks.count { it.isCompleted }
 
-    fun addTask(title: String, desc: String, priority: Priority) {
+    fun addTask(title: String, desc: String, priority: Priority, dueDate: Long?) {
         if (title.isBlank()) return
-        _tasks.add(Task(nextId++, title, desc, false, priority))
+        _tasks.add(Task(nextId++, title, desc, false, priority, dueDate))
     }
 
     fun toggleTask(id: Int) {
@@ -61,13 +61,14 @@ class TaskViewModel : ViewModel() {
         _tasks.removeAll { it.id == id }
     }
 
-    fun updateTask(id: Int, title: String, desc: String, priority: Priority) {
+    fun updateTask(id: Int, title: String, desc: String, priority: Priority, dueDate: Long?) {
         val index = _tasks.indexOfFirst { it.id == id }
         if (index != -1) {
             _tasks[index] = _tasks[index].copy(
                 title = title,
                 description = desc,
-                priority = priority
+                priority = priority,
+                dueDate = dueDate
             )
         }
     }

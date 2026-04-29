@@ -13,16 +13,18 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import ni.edu.uam.taskflow.model.Priority
 import ni.edu.uam.taskflow.viewmodel.*
+import java.text.SimpleDateFormat
+import java.util.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(nav: NavController, vm: TaskViewModel) {
 
+    val formatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text("TaskFlowUAM") }
-            )
+            TopAppBar(title = { Text("TaskFlowUAM") })
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
@@ -39,18 +41,15 @@ fun HomeScreen(nav: NavController, vm: TaskViewModel) {
                 .padding(16.dp)
         ) {
 
-            // 🔍 Buscador
             OutlinedTextField(
                 value = vm.searchQuery,
                 onValueChange = { vm.onSearchChange(it) },
                 label = { Text("Buscar tarea") },
-                modifier = Modifier.fillMaxWidth(),
-                shape = MaterialTheme.shapes.large
+                modifier = Modifier.fillMaxWidth()
             )
 
             Spacer(Modifier.height(12.dp))
 
-            // 🔥 Filtros en español
             Row {
                 FilterType.values().forEach {
 
@@ -71,23 +70,14 @@ fun HomeScreen(nav: NavController, vm: TaskViewModel) {
 
             Spacer(Modifier.height(12.dp))
 
-            // 📊 Contador
-            Text(
-                "Completadas: ${vm.completedCount}",
-                style = MaterialTheme.typography.bodyMedium
-            )
+            Text("Completadas: ${vm.completedCount}")
 
             Spacer(Modifier.height(12.dp))
 
-            // 💤 Estado vacío
             if (vm.filteredTasks.isEmpty()) {
-                Text(
-                    "No hay tareas aún 📝",
-                    style = MaterialTheme.typography.bodyLarge
-                )
+                Text("No hay tareas aún 📝")
             }
 
-            // 📋 Lista
             LazyColumn {
                 items(vm.filteredTasks) { task ->
 
@@ -103,25 +93,17 @@ fun HomeScreen(nav: NavController, vm: TaskViewModel) {
                             .padding(vertical = 6.dp)
                             .clickable {
                                 nav.navigate("detail/${task.id}")
-                            },
-                        shape = MaterialTheme.shapes.large
+                            }
                     ) {
                         Column(Modifier.padding(16.dp)) {
 
-                            Text(
-                                task.title,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = color
-                            )
+                            Text(task.title, color = color)
 
-                            Spacer(Modifier.height(4.dp))
+                            Text(task.description)
 
-                            Text(
-                                task.description,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-
-                            Spacer(Modifier.height(8.dp))
+                            task.dueDate?.let {
+                                Text("Entrega: ${formatter.format(Date(it))}")
+                            }
 
                             Row {
                                 Checkbox(
@@ -130,10 +112,7 @@ fun HomeScreen(nav: NavController, vm: TaskViewModel) {
                                         vm.toggleTask(task.id)
                                     }
                                 )
-                                Text(
-                                    if (task.isCompleted) "Completada" else "Pendiente",
-                                    style = MaterialTheme.typography.bodySmall
-                                )
+                                Text(if (task.isCompleted) "Completada" else "Pendiente")
                             }
                         }
                     }
